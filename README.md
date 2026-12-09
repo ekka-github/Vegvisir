@@ -11,4 +11,7 @@ https://github.com/users/ekka-github/projects/2 Progress on Vegvísir can be fou
 
 When the finished LLM, Magi, is completed - it can be found on my website ekka.dk Inquieries can be submitted to kontakt@ekka.dk
 
+
+Development restarted in 2026 - External AI usage limited to finding and preparing datasets for training.
+
 C. Pedersen.
