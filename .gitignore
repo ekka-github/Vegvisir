@@ -11,6 +11,8 @@ venv/
 # data og checkpoints - alt for store til git
 data/
 out/
+out_ft/
+*.safetensors
 *.pt
 *.npy
 

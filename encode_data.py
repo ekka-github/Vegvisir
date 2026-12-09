@@ -9,13 +9,13 @@ Kør:  python encode_data.py
 """
 
 import argparse
-import random
 import time
 from array import array
 
 import numpy as np
 
-from tokenizer import EOT, BPETokenizer
+from data_split import load_docs, split_docs
+from tokenizer import BPETokenizer
 
 
 def main():
@@ -31,23 +31,23 @@ def main():
     # uint16 kan max holde 65535, så vocab må ikke være større
     assert tok.vocab_size < 2**16, "vocab for stort til uint16"
 
-    with open(args.input, encoding="utf-8") as f:
-        docs = [d for d in f.read().split(EOT) if d.strip()]
-    print(f"{len(docs):,} dokumenter")
+    docs = load_docs(args.input)
+    # opdelingen ligger i data_split.py, så encode_hf.py bruger præcis de samme val-dokumenter
+    train_docs, val_docs = split_docs(docs, args.val_frac, args.seed)
+    print(f"{len(docs):,} dokumenter ({len(train_docs):,} train, {len(val_docs):,} val)")
 
     # array('H') = unsigned 16 bit, bruger 2 bytes pr token.
     # en almindelig python liste med ints ville bruge ~28+8 bytes pr token -> RAM løber tør
     train, val = array("H"), array("H")
-    rng = random.Random(args.seed)
     t0 = time.time()
-    for i, d in enumerate(docs):
-        ids = tok.encode(d, allow_special=False)
-        ids.append(tok.eot_id)  # så modellen lærer hvornår en tekst slutter
-        # hele dokumenter går enten i train eller val, aldrig halvt i hver
-        (val if rng.random() < args.val_frac else train).extend(ids)
-        if (i + 1) % 1000 == 0:
-            print(f"{i + 1:,}/{len(docs):,} dokumenter, {len(train) + len(val):,} tokens "
-                  f"({time.time() - t0:.0f}s)", end="\r")
+    for split_name, split_docs_, arr in (("train", train_docs, train), ("val", val_docs, val)):
+        for i, d in enumerate(split_docs_):
+            ids = tok.encode(d, allow_special=False)
+            ids.append(tok.eot_id)  # så modellen lærer hvornår en tekst slutter
+            arr.extend(ids)
+            if (i + 1) % 1000 == 0:
+                print(f"{split_name}: {i + 1:,}/{len(split_docs_):,} dokumenter, {len(arr):,} tokens "
+                      f"({time.time() - t0:.0f}s)", end="\r")
 
     for name, arr in (("train", train), ("val", val)):
         path = f"{args.out_dir}/{name}.npy"
