@@ -1,0 +1,18 @@
+# IDE
+.idea/
+.vscode/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# data og checkpoints - alt for store til git
+data/
+out/
+*.pt
+*.npy
+
+# personlige filer skal ikke ud på github
+*.pdf
