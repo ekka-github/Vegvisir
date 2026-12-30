@@ -69,7 +69,7 @@ def main():
 
     device = args.device if args.device != "auto" else ("cuda" if torch.cuda.is_available() else "cpu")
     is_cuda = device.startswith("cuda")
-    use_bf16 = is_cuda and torch.cuda.is_bf16_supported()  # samme logik som train.py
+    use_bf16 = is_cuda and torch.cuda.get_device_capability(device)[0] >= 8  # samme logik som train.py
 
     def autocast():
         return torch.autocast("cuda", dtype=torch.bfloat16) if use_bf16 else nullcontext()

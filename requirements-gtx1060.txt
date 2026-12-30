@@ -1,0 +1,8 @@
+# Kun til GTX 1060 (Pascal, sm_61) VM'erne på Proxmox.
+# Nyere PyTorch har ikke Pascal med: CUDA 12.8+ builds starter ved sm_75, og
+# CUDA 12.6 builds (de sidste med Pascal) udgives ikke fra torch 2.15 og frem.
+# Installér denne FØR requirements.txt:
+#   pip install -r requirements-gtx1060.txt
+#   pip install -r requirements.txt
+--index-url https://download.pytorch.org/whl/cu126
+torch==2.14.*

@@ -76,7 +76,9 @@ def main():
 
     # bf16 virker på RTX 30xx (3050) og nyere -> næsten dobbelt så hurtigt og halvt så meget RAM.
     # GTX 1060 (Pascal) har ikke bf16, og fp16 er meget langsomt på den -> fp32 der
-    use_bf16 = is_cuda and torch.cuda.is_bf16_supported()
+    # is_bf16_supported() siger True på GTX 1060 (Pascal) fordi bf16 kan EMULERES -> meget langsomt.
+    # Ægte bf16 kræver Ampere (RTX 30xx) eller nyere = compute capability 8.0+
+    use_bf16 = is_cuda and torch.cuda.get_device_capability(device)[0] >= 8
     def autocast():
         return torch.autocast("cuda", dtype=torch.bfloat16) if use_bf16 else nullcontext()
     if is_cuda:

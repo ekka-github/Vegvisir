@@ -17,6 +17,7 @@ Development restarted in 2026 - External AI (Claude) used for finding and prepar
 ## How to run
 
 ```
+pip install -r requirements-gtx1060.txt   # KUN på GTX 1060 (Pascal): torch 2.14 + CUDA 12.6
 pip install -r requirements.txt
 python prepare_data.py --mb 200          # stream ~200 MB of Danish Dynaword -> data/corpus.txt
 python tokenizer.py --vocab-size 8192    # train byte-level BPE -> data/tokenizer.json
