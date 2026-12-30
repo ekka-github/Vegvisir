@@ -62,7 +62,8 @@ def main():
     args = ap.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    use_bf16 = device == "cuda" and torch.cuda.is_bf16_supported()
+    # kun ægte bf16 (RTX 30xx+). GTX 1060 kan kun emulere det, se train.py
+    use_bf16 = device == "cuda" and torch.cuda.get_device_capability(device)[0] >= 8
 
     # antal bytes i val-teksten - det samme tal for alle modeller
     _, val_docs = split_docs(load_docs(args.corpus), args.val_frac, args.seed)
